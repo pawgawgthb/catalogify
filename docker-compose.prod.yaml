@@ -1,0 +1,56 @@
+name: catalogify-prod
+services:
+  php:
+    image: catalogify-php:test
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile.prod
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: '0'
+      APP_SECRET: ${PROD_APP_SECRET:?Set PROD_APP_SECRET}
+      DATABASE_URL: mysql://${PROD_MYSQL_USER:?Set PROD_MYSQL_USER}:${PROD_MYSQL_PASSWORD:?Set PROD_MYSQL_PASSWORD}@mysql:3306/${PROD_MYSQL_DATABASE:?Set PROD_MYSQL_DATABASE}?serverVersion=8.4.0&charset=utf8mb4
+      DEFAULT_URI: http://localhost:${PROD_HTTP_PORT:-8081}
+      JWT_PRIVATE_KEY_BASE64: ${PROD_JWT_PRIVATE_KEY_BASE64:?Set PROD_JWT_PRIVATE_KEY_BASE64}
+      JWT_PUBLIC_KEY_BASE64: ${PROD_JWT_PUBLIC_KEY_BASE64:?Set PROD_JWT_PUBLIC_KEY_BASE64}
+      JWT_PASSPHRASE: ${PROD_JWT_PASSPHRASE-}
+    # Nginx joins this namespace; publish HTTP here, never FPM.
+    ports:
+      - '127.0.0.1:${PROD_HTTP_PORT:-8081}:80'
+    networks: [production]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    stop_grace_period: 30s
+    security_opt: ['no-new-privileges:true']
+  nginx:
+    image: catalogify-nginx:test
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile.prod
+    network_mode: service:php
+    depends_on:
+      php:
+        condition: service_healthy
+    stop_grace_period: 30s
+    security_opt: ['no-new-privileges:true']
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${PROD_MYSQL_DATABASE:?Set PROD_MYSQL_DATABASE}
+      MYSQL_USER: ${PROD_MYSQL_USER:?Set PROD_MYSQL_USER}
+      MYSQL_PASSWORD: ${PROD_MYSQL_PASSWORD:?Set PROD_MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${PROD_MYSQL_ROOT_PASSWORD:?Set PROD_MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql_production_test:/var/lib/mysql
+    networks: [production]
+    healthcheck:
+      test: ['CMD-SHELL', 'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysqladmin ping -h 127.0.0.1 -uroot --silent']
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+networks:
+  production:
+volumes:
+  mysql_production_test:

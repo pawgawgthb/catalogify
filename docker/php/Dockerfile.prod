@@ -1,0 +1,43 @@
+# syntax=docker/dockerfile:1
+FROM php:8.5-fpm-alpine AS runtime-base
+
+RUN apk add --no-cache icu-libs libzip fcgi \
+    && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS icu-dev libzip-dev \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql intl zip \
+    && pecl install redis-6.3.0 \
+    && docker-php-ext-enable redis \
+    && apk del .build-deps \
+    && rm -rf /tmp/pear /root/.pearrc
+
+WORKDIR /var/www/html
+ENV APP_ENV=prod APP_DEBUG=0 \
+    JWT_SECRET_KEY=/tmp/catalogify-jwt/private.pem \
+    JWT_PUBLIC_KEY=/tmp/catalogify-jwt/public.pem
+
+FROM runtime-base AS build
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+COPY composer.json composer.lock symfony.lock ./
+RUN composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader --no-scripts --no-autoloader
+COPY bin/ bin/
+COPY config/ config/
+COPY migrations/ migrations/
+COPY public/ public/
+COPY src/ src/
+# Runtime plugin must remain enabled to generate autoload_runtime.php.
+RUN composer dump-autoload --no-dev --optimize --no-scripts \
+    && composer check-platform-reqs --no-dev
+
+FROM runtime-base AS production
+RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY docker/php/php.prod.ini /usr/local/etc/php/conf.d/zz-production.ini
+COPY docker/php/fpm.prod.conf /usr/local/etc/php-fpm.d/zz-production.conf
+COPY --chmod=755 docker/php/entrypoint.prod.sh /usr/local/bin/catalogify-entrypoint
+COPY --chmod=755 docker/php/healthcheck.prod.sh /usr/local/bin/catalogify-healthcheck
+COPY --from=build /var/www/html /var/www/html
+RUN touch .env && mkdir -p var/cache var/log \
+    && chown -R www-data:www-data var
+USER www-data
+EXPOSE 9000
+HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=5 CMD ["catalogify-healthcheck"]
+ENTRYPOINT ["catalogify-entrypoint"]
+CMD ["php-fpm", "-F"]
