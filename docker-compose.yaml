@@ -4,6 +4,9 @@ services:
       context: .
       dockerfile: ./docker/php/Dockerfile
     working_dir: /var/www/html
+    environment:
+      FRONTEND_INTERNAL_URL: http://frontend:5173
+      FRONTEND_PUBLIC_URL: http://localhost:${FRONTEND_PORT:-5173}
     volumes:
       - ./:/var/www/html
       - ./docker/php/php.ini:/usr/local/etc/php/php.ini:ro
@@ -30,6 +33,33 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+  frontend:
+    image: catalogify-frontend:dev
+    build:
+      context: ./front
+      dockerfile: Dockerfile
+      target: development
+    init: true
+    working_dir: /app
+    environment:
+      API_PROXY_TARGET: http://nginx:80
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"
+    volumes:
+      - ./front:/app
+      - frontend_node_modules:/app/node_modules
+      - frontend_npm_cache:/home/node/.npm
+    command:
+      [
+        "sh",
+        "-c",
+        "npm ci --no-audit --no-fund && exec npm run dev -- --host 0.0.0.0 --port 5173 --strictPort",
+      ]
+    depends_on:
+      nginx:
+        condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 30s
   mysql:
     image: mysql:8.0
     environment:
@@ -67,3 +97,5 @@ services:
 
 volumes:
   mysql_data:
+  frontend_node_modules:
+  frontend_npm_cache:
