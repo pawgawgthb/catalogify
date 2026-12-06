@@ -1,0 +1,42 @@
+name: Frontend
+on:
+    push:
+        paths:
+            [
+                "front/**",
+                "docker-compose*.yaml",
+                ".github/workflows/frontend.yml",
+            ]
+    pull_request:
+        paths:
+            [
+                "front/**",
+                "docker-compose*.yaml",
+                ".github/workflows/frontend.yml",
+            ]
+permissions:
+    contents: read
+jobs:
+    quality:
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: front
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version-file: front/.nvmrc
+                  cache: npm
+                  cache-dependency-path: front/package-lock.json
+            - run: npm ci
+            - run: npx playwright install --with-deps chromium
+            - run: npm run check
+            - run: docker build --target production -t catalogify-frontend:prod .
+            - run: docker build --target development -t catalogify-frontend:dev .
+            - run: npm run test:docker
+            - uses: actions/upload-artifact@v4
+              if: failure()
+              with:
+                  name: playwright-results
+                  path: front/test-results/

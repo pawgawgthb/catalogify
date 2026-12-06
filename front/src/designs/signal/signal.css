@@ -1,0 +1,360 @@
+/* SIGNAL — dwustronicowy szablon produktu A4. Bez bibliotek i zewnętrznych fontów. */
+:root {
+  --paper: #f5f4ef;
+  --ink: #18252b;
+  --muted: #647276;
+  --line: #d7ddda;
+  --accent: #6253b7;
+  --lime: #d5ed98;
+}
+html,
+body {
+  margin: 0;
+  width: 210mm;
+  min-height: 297mm;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+* {
+  box-sizing: border-box;
+}
+.signal-sheet {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  overflow: hidden;
+  background: var(--paper);
+}
+.signal-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 100% 0%, #dce5d955, transparent 48%);
+}
+.masthead {
+  position: absolute;
+  top: 13mm;
+  left: 17mm;
+  right: 17mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 7mm;
+  border-bottom: 1px solid var(--line);
+}
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+}
+.wordmark-symbol {
+  position: relative;
+  display: inline-block;
+  width: 18px;
+  height: 21px;
+}
+.wordmark-symbol::before,
+.wordmark-symbol::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: skewY(-18deg);
+}
+.wordmark-symbol::before {
+  left: 0;
+  top: 5px;
+  height: 15px;
+}
+.wordmark-symbol::after {
+  right: 0;
+  top: 0;
+  height: 15px;
+  background: var(--ink);
+}
+.masthead-note {
+  text-align: right;
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 1.4px;
+  line-height: 1.7;
+}
+.chapter {
+  position: absolute;
+  top: 37mm;
+  left: 17mm;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chapter-number {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  background: var(--ink);
+  border-radius: 50%;
+  color: var(--paper);
+  font-size: 10px;
+}
+.chapter-label {
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+.binding {
+  position: absolute;
+}
+/* Rezerwacje pól są puste: wartości i zdjęcia dostarcza warstwa bloków edytora. */
+.binding-title {
+  left: 17mm;
+  top: 50mm;
+  width: 176mm;
+  height: 34mm;
+}
+.gallery-intro {
+  position: absolute;
+  top: 90mm;
+  left: 17mm;
+  right: 17mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.gallery-intro p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+.micro-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--accent);
+}
+.gallery-shell {
+  position: absolute;
+  left: 15mm;
+  top: 103mm;
+  width: 180mm;
+  height: 137mm;
+  border: 1px solid #dfe4df;
+  border-radius: 7mm;
+  background: linear-gradient(145deg, #fff, #edf0e9);
+  box-shadow: 0 7mm 15mm -12mm #33433455;
+  overflow: hidden;
+}
+.gallery-shell::before {
+  content: '';
+  position: absolute;
+  width: 118mm;
+  height: 118mm;
+  left: 32mm;
+  top: 11mm;
+  border: 1px solid #d9e1d6;
+  border-radius: 50%;
+}
+.gallery-shell::after {
+  content: '';
+  position: absolute;
+  width: 94mm;
+  height: 94mm;
+  left: 44mm;
+  top: 23mm;
+  border: 1px solid #d9e1d688;
+  border-radius: 50%;
+}
+.gallery-coordinate {
+  position: absolute;
+  left: 6mm;
+  bottom: 4mm;
+  color: #8d9990;
+  font-size: 7px;
+  letter-spacing: 1.5px;
+}
+.binding-gallery {
+  left: 21mm;
+  top: 110mm;
+  width: 168mm;
+  height: 120mm;
+}
+.gallery-caption {
+  position: absolute;
+  top: 246mm;
+  left: 17mm;
+  right: 17mm;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.gallery-caption p {
+  margin: 0;
+  max-width: 133mm;
+  font-size: 10px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.caption-arrow {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 27px;
+  height: 27px;
+  border: 1px solid #c8d1c6;
+  border-radius: 50%;
+  font-size: 16px;
+  color: var(--accent);
+}
+.next-chapter {
+  position: absolute;
+  left: 17mm;
+  top: 263mm;
+  width: 176mm;
+  height: 15mm;
+  padding: 0 6mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  border-radius: 3mm;
+  background: var(--ink);
+  color: #fff;
+}
+.next-chapter span:first-child {
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: var(--lime);
+}
+.next-chapter strong {
+  font-size: 11px;
+  font-weight: 500;
+}
+.folio {
+  position: absolute;
+  left: 17mm;
+  right: 17mm;
+  bottom: 9mm;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 7px;
+  line-height: 1.5;
+  letter-spacing: 1.1px;
+  color: #7b8885;
+}
+.details-sheet {
+  background: #f8f8f3;
+}
+.details-sheet .chapter-number {
+  background: var(--accent);
+}
+.details-sheet .binding-title {
+  top: 50mm;
+  height: 27mm;
+}
+.details-intro {
+  position: absolute;
+  left: 17mm;
+  top: 82mm;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.description-shell {
+  position: absolute;
+  top: 95mm;
+  left: 15mm;
+  width: 180mm;
+  height: 140mm;
+  border-radius: 5mm;
+  border: 1px solid #e1e4dc;
+  background: #fff;
+  overflow: hidden;
+}
+.description-shell::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10mm;
+  bottom: 10mm;
+  width: 1mm;
+  background: var(--accent);
+  border-radius: 0 1mm 1mm 0;
+}
+.description-overline {
+  position: absolute;
+  top: 100mm;
+  left: 22mm;
+  color: var(--accent);
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+}
+.binding-description {
+  left: 22mm;
+  top: 109mm;
+  width: 166mm;
+  height: 119mm;
+}
+.features-heading {
+  position: absolute;
+  left: 17mm;
+  top: 243mm;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+.features-heading::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.features-shell {
+  position: absolute;
+  left: 15mm;
+  top: 251mm;
+  width: 180mm;
+  height: 25mm;
+  border-radius: 4mm;
+  border: 1px solid #dce1d2;
+  background: linear-gradient(110deg, #eff4e5, #e8eee1);
+}
+.binding-features {
+  left: 21mm;
+  top: 254mm;
+  width: 168mm;
+  height: 18mm;
+}
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+@media print {
+  html,
+  body {
+    width: 210mm;
+    height: 297mm;
+  }
+  .signal-sheet {
+    break-after: page;
+  }
+}

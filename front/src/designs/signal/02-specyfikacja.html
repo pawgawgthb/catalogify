@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SIGNAL — opis i cechy produktu</title>
+    <link rel="stylesheet" href="signal.css" />
+  </head>
+  <body>
+    <article
+      class="signal-sheet details-sheet"
+      aria-label="Informacje o produkcie — arkusz 2 z 2"
+    >
+      <header class="masthead">
+        <div class="wordmark">
+          <span class="wordmark-symbol" aria-hidden="true"></span>SIGNAL<span
+            aria-hidden="true"
+            >®</span
+          >
+        </div>
+        <div class="masthead-note">MOBILE EDITIONS<br />KATALOG / 2026</div>
+      </header>
+      <div class="chapter">
+        <span class="chapter-number">02</span
+        ><span class="chapter-label">PRZEANALIZUJ SZCZEGÓŁY</span>
+      </div>
+      <!-- Powtórzenie nazwy ułatwia identyfikację produktu po zmianie strony. -->
+      <div
+        class="binding binding-title"
+        data-field="naglowek"
+        aria-label="Nazwa tego samego produktu z CSV"
+      ></div>
+      <p class="details-intro">Informacje, które ułatwiają porównanie.</p>
+      <section
+        class="description-shell"
+        aria-label="Obszar opisu produktu"
+      ></section>
+      <div class="description-overline">PRODUKT W SZCZEGÓŁACH</div>
+      <!-- CSV: opis. Pole mieści wieloakapitowe opisy z aktualnego demo Vobis. -->
+      <div
+        class="binding binding-description"
+        data-field="opis"
+        aria-label="Opis produktu z CSV"
+      ></div>
+      <div class="features-heading">NAJWAŻNIEJSZE PARAMETRY</div>
+      <div class="features-shell" aria-hidden="true"></div>
+      <!-- CSV: ikony. Cechy tekstowe / Unicode rozdzielone znakiem |. -->
+      <div
+        class="binding binding-features"
+        data-field="ikony"
+        aria-label="Cechy produktu z CSV"
+      ></div>
+      <footer class="folio">
+        <span>TECHNOLOGIA / ŚWIADOMY WYBÓR</span
+        ><span>PREZENTACJA PRODUKTU · 2 Z 2</span>
+      </footer>
+    </article>
+  </body>
+</html>
